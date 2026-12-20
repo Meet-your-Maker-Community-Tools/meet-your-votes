@@ -1490,13 +1490,13 @@ html[data-page-skin="visor"], .skin-samples[data-skin="visor"] {
     <details open id="help-rules"><summary>The voting rules</summary>
       <ul>
         <li>Play all submissions, or as many as you can, and leave the GenMat emoji on every submission you played.</li>
-        <li>You have as many accolade votes (Fun, Brutal, Ingenious, Artistic) as there are submissions of others,
-          0 to 2 per submission.</li>
+        <li>You have as many accolade votes (Fun, Brutal, Ingenious, Artistic) as there are submissions, 0 to 2 per
+          submission. If you took part, your own submission counts too, though you cannot vote on it.</li>
         <li>You have one HRV vote for Best Overall. The Best Overall winner gets the Master Builder title on Discord.</li>
       </ul></details>
   </section>
 
-  <p class="hint version">Version <code data-version>f16cbac</code></p>
+  <p class="hint version">Version <code data-version>4ad2898</code></p>
   <form method="dialog">
     <button class="primary">Close</button>
   </form>
@@ -2056,13 +2056,15 @@ function placeBlocker(s) {
   return '';
 }
 
-// Everything about the votes the page shows and checks.
+// Everything about the votes the page shows and checks. Every voter has one accolade vote per
+// submission, builders too: their own submission counts, though they cannot vote on it. The cap
+// only matters for a contest too small to give them all at MAX_PER_SUBMISSION each.
 function tally(c) {
   const others = c.submissions.filter((s) => !s.own);
   const played = others.filter((s) => s.played);
   return {
     others,
-    budget: others.length,
+    budget: Math.min(c.submissions.length, others.length * MAX_PER_SUBMISSION),
     given: others.reduce((n, s) => n + voteCount(s), 0),
     hrv: c.submissions.filter((s) => s.hrv),
     played,
@@ -3019,7 +3021,7 @@ function renderSummary() {
   const tiles = $('tiles');
   tiles.innerHTML = '';
   tiles.append(
-    tile(`${t.played.length} / ${t.budget}`, 'played', t.played.length === t.budget && t.budget ? 'good' : ''),
+    tile(`${t.played.length} / ${t.others.length}`, 'played', t.played.length === t.others.length && t.others.length ? 'good' : ''),
     tile(`${t.given} / ${t.budget}`, 'accolade votes', t.given === t.budget && t.budget ? 'good' : t.given > t.budget ? 'bad' : ''),
     tile(`${t.hrv.length} / 1`, 'HRV vote', t.hrv.length === 1 ? 'good' : t.hrv.length > 1 ? 'bad' : ''),
     tile(`${t.withVotes.filter((s) => s.placed).length} / ${t.withVotes.length}`, 'votes on Discord', t.withVotes.length && t.withVotes.every((s) => s.placed) ? 'good' : ''),
@@ -3036,7 +3038,7 @@ function renderSummary() {
 
   const messages = [];
   const names = (list) => list.map((s) => s.outpost || s.builder || '?').join(', ');
-  if (t.given > t.budget) messages.push(['error', `${t.given} accolade votes, but only ${t.budget} are allowed: one per submission of the others.`]);
+  if (t.given > t.budget) messages.push(['error', `${t.given} accolade votes, but only ${t.budget} are allowed: one per submission.`]);
   const over = t.others.filter((s) => voteCount(s) > MAX_PER_SUBMISSION);
   if (over.length) messages.push(['error', `More than ${MAX_PER_SUBMISSION} votes on: ${names(over)}.`]);
   if (t.hrv.length > 1) messages.push(['error', `Only one HRV vote is allowed. Now on: ${names(t.hrv)}.`]);
