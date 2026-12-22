@@ -588,6 +588,7 @@ html:has(dialog[open]) { overflow: hidden; }
 /* Above the table: which submissions to show, and Reset… at the other end. */
 .list-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 .list-head > button { flex: 0 0 auto; width: auto; margin: 0; }
+.list-picks { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
 .filter { display: inline-flex; align-items: center; gap: 8px; margin: 0; color: var(--text); }
 .filter select { width: auto; margin: 0; }
 
@@ -595,6 +596,9 @@ html:has(dialog[open]) { overflow: hidden; }
 table { width: 100%; border-collapse: collapse; font-size: 14px; }
 th, td { padding: 4px 6px; border-bottom: 1px solid var(--line); text-align: center; vertical-align: middle; }
 th { position: sticky; top: 0; background: var(--panel); color: var(--muted); font-weight: 600; white-space: nowrap; }
+/* "Fits theme" over its two columns, close above the words that name them. */
+thead th.group-head { padding-bottom: 0; border-bottom: 0; }
+thead tr.sub-heads th { padding-top: 0; }
 tbody tr:last-child td { border-bottom: 0; }
 tbody tr.done { background: rgba(253, 132, 33, .04); }
 tbody tr.own { opacity: .55; }
@@ -602,15 +606,15 @@ tbody tr.own { opacity: .55; }
    ring around the HRV box. */
 tbody tr.candidate { background: rgba(242, 193, 78, .09); }
 tbody tr.candidate td:first-child { box-shadow: inset 4px 0 0 var(--warn); }
-/* The HRV icon of a candidate, while not ticked, breathes slowly: from dim to bright with a soft
-   glow. Still, half bright, where motion is unwanted. The period and the delay come from app.js
+/* The HRV icon of a candidate, while not ticked, breathes slowly: from dim to about two thirds
+   bright with a faint glow, a little larger. Still, half bright, where motion is unwanted. The period and the delay come from app.js
    (syncPulse), so a redrawn table goes on with the pulse instead of starting it over. */
 tbody tr.candidate td:has(input[data-field="hrv"]) .icon-check input:not(:checked):not(:disabled) + img {
   animation: candidate-pulse var(--pulse-period, 2.6s) ease-in-out var(--pulse-delay, 0s) infinite;
 }
 @keyframes candidate-pulse {
   0%, 100% { opacity: .3; filter: grayscale(1); transform: scale(1); }
-  50% { opacity: 1; filter: grayscale(0) drop-shadow(0 0 6px rgba(242, 193, 78, .8)); transform: scale(1.12); }
+  50% { opacity: .7; filter: grayscale(.3) drop-shadow(0 0 3px rgba(242, 193, 78, .4)); transform: scale(1.04); }
 }
 @media (prefers-reduced-motion: reduce) {
   tbody tr.candidate td:has(input[data-field="hrv"]) .icon-check input:not(:checked):not(:disabled) + img { animation: none; opacity: .6; filter: none; }
@@ -639,6 +643,9 @@ td.check-cell:has(input:disabled) .icon-check { cursor: not-allowed; }
    and the total in a column of its own. */
 .score-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 8px; }
 .score-bar .help-link { margin-left: 0; }
+/* The highlight switch goes to the right end of the bar, under Reset…, and on a line of its own
+   on narrow screens. */
+.score-bar .highlight-switch { margin-left: auto; }
 .score-switch { display: inline-flex; align-items: center; gap: 8px; margin: 0; color: var(--text); cursor: pointer; }
 /* A switch: a track with a knob that slides to the right when on. */
 .score-switch input {
@@ -878,8 +885,10 @@ td.outpost input.link.bad { border-color: var(--error); }
   /* The outpost's cell lets its two fields into the card's grid, so the builder comes right after
      the outpost's name and the link to the post below both. */
   .list-head { flex-wrap: nowrap; }
-  .list-head .filter { flex: 1 1 auto; min-width: 0; }
-  .list-head .filter select { flex: 1 1 auto; min-width: 0; }
+  /* Show and Sort one above the other, their lists lined up: a grid of the words and the lists. */
+  .list-head .list-picks { flex: 1 1 auto; min-width: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 6px 8px; }
+  .list-head .filter { display: contents; }
+  .list-head .filter select { min-width: 0; width: 100%; }
   .list-head > button { padding: 9px 12px; }
 
   /* Closed, a card shows only its name bar: outpost, builder and small icons of what was given. */
@@ -938,6 +947,7 @@ td.outpost input.link.bad { border-color: var(--error); }
   /* The weights two by two, their fields in line. */
   .score-weights { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; width: 100%; }
   .score-weights > span { grid-column: span 2; }
+  .score-bar .highlight-switch { flex: 1 0 100%; margin-left: 0; }
   .score-weights label { display: flex; }
   .score-weights input { width: 64px; margin-left: auto; font-size: 16px; }
   /* The caption stays under its icon, above the field for the score. */
@@ -1045,6 +1055,8 @@ td.outpost input.link.bad { border-color: var(--error); }
   text-transform: uppercase;
   padding-top: 8px;
 }
+/* The orange line tops the head once: not again above "visually" and "mechanically". */
+[data-skin="skiff"] thead tr.sub-heads th { border-top: 0; }
 [data-skin="skiff"] tbody tr.done { background: rgba(253, 132, 33, .06); }
 
 /* Buttons: cut corners. Copy for Discord, the step that ends the voting, is filled orange. */
@@ -1428,7 +1440,10 @@ html[data-page-skin="visor"] .toast {
 
     <section class="list">
       <div class="list-head">
-        <label class="filter">Show <select id="filter"></select></label>
+        <div class="list-picks">
+          <label class="filter">Show <select id="filter"></select></label>
+          <label class="filter">Sort <select id="sort"></select></label>
+        </div>
         <button type="button" id="ballot-reset" class="secondary">Reset…</button>
       </div>
       <!-- Your own scores (contest.scoring in app.js): the weights are filled by setupScoreBar. -->
@@ -1436,22 +1451,28 @@ html[data-page-skin="visor"] .toast {
         <label class="score-switch"><input type="checkbox" role="switch" id="score-on"> Score them myself</label>
         <a href="#help-scores" class="help-link" data-help-link="help-scores" title="Help: your own scores">?</a>
         <div id="score-weights" class="score-weights" role="group" aria-label="Weights" hidden><span>Weights:</span></div>
+        <label class="score-switch highlight-switch"><input type="checkbox" role="switch" id="highlight-on" checked> Highlight HRV candidates</label>
       </div>
       <div class="table-wrap">
         <table>
           <thead>
+            <!-- Two rows, for "Fits theme" over its two columns; every other head spans both rows
+                 (fillHeads adds the accolades' with rowspan 2 too). -->
             <tr id="vote-heads">
-              <th title="Your own submission">Mine?</th>
-              <th>Outpost</th>
-              <th>Builder</th>
-              <th title="Played, and the GenMat emoji left on the post">Played</th>
-              <th id="score-head" title="Your own scores, averaged by their weights" hidden>Score</th>
-              <th id="hrv-head" title="HRV vote: Best Overall">HRV</th>
-              <th title="The outpost's look, its build and decoration, matches the theme">Fits theme<br>visually</th>
-              <th title="The intended way to play the submission complements the theme">Fits theme<br>mechanically</th>
-              <th title="Your vote emojis are on the post">Votes<br>on Discord</th>
-              <th>Notes</th>
-              <th></th>
+              <th rowspan="2" title="Your own submission">Mine?</th>
+              <th rowspan="2">Outpost</th>
+              <th rowspan="2">Builder</th>
+              <th rowspan="2" title="Played, and the GenMat emoji left on the post">Played</th>
+              <th rowspan="2" id="score-head" title="Your own scores, averaged by their weights" hidden>Score</th>
+              <th rowspan="2" id="hrv-head" title="HRV vote: Best Overall">HRV</th>
+              <th colspan="2" class="group-head">Fits theme</th>
+              <th rowspan="2" title="Your vote emojis are on the post">Votes<br>on Discord</th>
+              <th rowspan="2">Notes</th>
+              <th rowspan="2"></th>
+            </tr>
+            <tr class="sub-heads">
+              <th title="The outpost's look, its build and decoration, matches the theme">visually</th>
+              <th title="The intended way to play the submission complements the theme">mechanically</th>
             </tr>
           </thead>
           <tbody id="rows"></tbody>
@@ -1555,12 +1576,15 @@ html[data-page-skin="visor"] .toast {
         <li><b>Fun, Brutal, Ingenious, Artistic</b> and <b>HRV</b>: your votes.</li>
         <li><b>Fits theme, visually</b> and <b>mechanically:</b> its look matches the theme, and the intended way to play
           it complements the theme. Ticked for both, the row is highlighted: a good candidate for your HRV vote. With your own scores on, the highest
-          score is highlighted instead.</li>
+          score is highlighted instead. <b>Highlight HRV candidates</b> above the table switches the highlight off and
+          on again; this browser remembers it.</li>
         <li><b>Votes on Discord:</b> your vote emojis are on the post.</li>
         <li>Under each outpost, paste the link to its post (in Discord: right-click the post, <i>Copy Message
           Link</i>). <i>Your votes</i> then links the outposts.</li>
         <li><b>Show</b> above the table picks which submissions to list: all, those not played yet, or those whose
-          votes are not on Discord yet.</li>
+          votes are not on Discord yet. <b>Sort</b> puts them in order: by when they were posted on Discord, oldest
+          or newest first, or by outpost or builder name. The order of the posts needs the link to each post:
+          submissions without one come last, in the order they were added.</li>
       </ul></details>
     <details id="help-cards"><summary>On a phone or tablet</summary>
       <p>On a narrow screen every submission is a card. Closed, it shows the outpost, the builder and small icons of
@@ -2253,6 +2277,19 @@ const FILTERS = {
   unplaced: { label: 'Votes not on Discord yet', test: (s) => !s.own && voteCount(s) + (s.hrv ? 1 : 0) > 0 && !s.placed },
 };
 
+// The orders of the table (contest.sort), the first the default. Names compare as people read
+// them: case and accents aside, numbers by their value. Newest and oldest go by the time of the post
+// on Discord (postTime); submissions without a link to their post come after the others, in the
+// order of the list, which is the order they were added in.
+const byName = new Intl.Collator(undefined, { sensitivity: 'base', numeric: true });
+const SORTS = {
+  oldest: { label: 'Oldest first', compare: (a, b) => comparePostTimes(a, b, 1) },
+  newest: { label: 'Newest first', compare: (a, b) => comparePostTimes(a, b, -1) },
+  outpost: { label: 'Outpost A–Z', compare: (a, b) => byName.compare(a.outpost.trim(), b.outpost.trim()) },
+  builder: { label: 'Builder A–Z', compare: (a, b) => byName.compare(a.builder.trim(), b.builder.trim()) },
+};
+const DEFAULT_SORT = Object.keys(SORTS)[0];
+
 // ---------------------------------------------------------------- data
 
 /*
@@ -2264,7 +2301,7 @@ const FILTERS = {
  *       browser only, never in the file.
  * contest: { id ("2026-10"), theme, description (of the theme),
  *            me (your builder name), votingEnds ("2026-10-31"),
- *            filter, scoring: { on, weights: { fun, brutal, ingenious, artistic } } (your own
+ *            filter, sort (a key of SORTS), scoring: { on, weights: { fun, brutal, ingenious, artistic } } (your own
  *            scores, 0 to MAX_WEIGHT each), submissions: [submission], updated (ISO time) }
  * submission: { id, outpost, builder, link, own, played (GenMat emoji left on the post),
  *               votes: { fun, brutal, ingenious, artistic }, scores: { the same: 0 to MAX_SCORE,
@@ -2291,7 +2328,7 @@ function thisMonth() {
 
 function newContest(id) {
   return {
-    id, theme: '', description: '', me: '', votingEnds: '', filter: 'all',
+    id, theme: '', description: '', me: '', votingEnds: '', filter: 'all', sort: DEFAULT_SORT,
     scoring: { on: false, weights: perAccolade(() => 1) }, submissions: [], updated: new Date().toISOString(),
   };
 }
@@ -2324,8 +2361,9 @@ function cleanSubmission(s) {
 
 function cleanContest(c) {
   const out = newContest(String(c.id || thisMonth()));
-  for (const key of ['theme', 'description', 'me', 'votingEnds', 'updated', 'filter']) if (typeof c[key] === 'string') out[key] = c[key];
+  for (const key of ['theme', 'description', 'me', 'votingEnds', 'updated', 'filter', 'sort']) if (typeof c[key] === 'string') out[key] = c[key];
   if (!FILTERS[out.filter]) out.filter = 'all';
+  if (!SORTS[out.sort]) out.sort = DEFAULT_SORT;
   if (c.scoring) {
     out.scoring.on = c.scoring.on === true;
     out.scoring.weights = perAccolade((key) => numberUpTo(c.scoring.weights && c.scoring.weights[key], MAX_WEIGHT) ?? 1);
@@ -2991,6 +3029,21 @@ const escapeMd = (text) => String(text).replace(/([\\*_~`|[\]])/g, '\\$1');
 // A post link Discord can open: only https links.
 const postLink = (s) => (/^https:\/\/\S+$/.test(s.link.trim()) ? s.link.trim() : '');
 
+// When the post was made, as Discord's message id (a snowflake: its high bits are the time), or
+// null without a Discord message link. The id is the link's last part.
+function postTime(s) {
+  const m = /^https:\/\/(?:\w+\.)?discord(?:app)?\.com\/channels\/[\d@me]+\/\d+\/(\d+)\/?$/.exec(s.link.trim());
+  return m ? BigInt(m[1]) : null;
+}
+
+// dir 1: oldest first, -1: newest first. Without a post time a submission goes last.
+function comparePostTimes(a, b, dir) {
+  const ta = postTime(a);
+  const tb = postTime(b);
+  if (ta === null || tb === null) return (ta === null) - (tb === null);
+  return ta === tb ? 0 : (ta < tb ? -dir : dir);
+}
+
 // The same as a Discord message: bold headings, the server's emojis, lists, links to the posts.
 // A submission with a link is only the bare link: Discord shows a message link as a chip with the
 // channel and the post's name (#channel › Outpost by Builder), so the name would be there twice.
@@ -3162,6 +3215,7 @@ function fillContestForm() {
   $('c-me').value = c.me;
   $('c-ends').value = c.votingEnds;
   $('filter').value = c.filter;
+  $('sort').value = c.sort;
   renderScoreBar();
   renderTable();
   renderSummary();
@@ -3232,11 +3286,27 @@ const hrvTitle = (c, s, candidate) => {
   return `HRV vote: Best Overall. ${c && c.scoring.on ? 'Your highest score so far' : 'Fits the theme in look and play'}: a good candidate`;
 };
 
+// The highlight of the HRV candidates can be switched off. Like the skin, it is a choice of this
+// browser, not part of a contest or its file.
+const HIGHLIGHT_KEY = 'meet-your-votes-highlight';
+let highlightOn = true;
+const shownCandidates = (c) => (highlightOn ? hrvCandidates(c) : new Set());
+
+function setupHighlight() {
+  try { highlightOn = localStorage.getItem(HIGHLIGHT_KEY) !== 'off'; } catch (err) { /* no storage: on */ }
+  $('highlight-on').checked = highlightOn;
+  $('highlight-on').addEventListener('change', (e) => {
+    highlightOn = e.target.checked;
+    try { localStorage.setItem(HIGHLIGHT_KEY, highlightOn ? 'on' : 'off'); } catch (err) { /* only for this visit */ }
+    renderTable();
+  });
+}
+
 // After a score or a weight changed: totals and candidates, without drawing the table anew, so the
 // field being typed in stays as it is.
 function refreshScores() {
   const c = contest();
-  const candidates = hrvCandidates(c);
+  const candidates = shownCandidates(c);
   for (const tr of $('rows').children) {
     const s = c.submissions.find((x) => x.id === tr.dataset.id);
     const cell = tr.querySelector('td.score');
@@ -3473,8 +3543,9 @@ function renderTable() {
   const left = t.budget - t.given;
   body.innerHTML = '';
   $('score-head').hidden = !c.scoring.on;
-  const candidates = hrvCandidates(c);
-  const shown = c.submissions.filter(FILTERS[c.filter].test);
+  const candidates = shownCandidates(c);
+  // Array.prototype.sort keeps the list order between equals.
+  const shown = c.submissions.filter(FILTERS[c.filter].test).sort(SORTS[c.sort].compare);
   $('empty').hidden = c.submissions.length > 0;
   $('filtered-out').hidden = !c.submissions.length || shown.length > 0;
   for (const s of shown) {
@@ -3733,6 +3804,7 @@ function fillHeads() {
   const head = $('vote-heads');
   for (const a of ACCOLADES) {
     const th = document.createElement('th');
+    th.rowSpan = 2;
     th.textContent = a.label;
     head.insertBefore(th, $('score-head'));
   }
@@ -3740,6 +3812,8 @@ function fillHeads() {
 
 function setup() {
   for (const [key, f] of Object.entries(FILTERS)) $('filter').add(new Option(f.label, key));
+  for (const [key, o] of Object.entries(SORTS)) $('sort').add(new Option(o.label, key));
+  setupHighlight();
 
   $('contest').addEventListener('change', (e) => switchContest(e.target.value));
   $('contest-new').addEventListener('click', createContest);
@@ -3748,6 +3822,7 @@ function setup() {
   $('c-id').addEventListener('change', renameContest);
   $('contest-form').addEventListener('input', contestInput);
   $('filter').addEventListener('change', (e) => { contest().filter = e.target.value; changed(); });
+  $('sort').addEventListener('change', (e) => { contest().sort = e.target.value; changed(); });
   $('add').addEventListener('click', addSubmissions);
   $('add-one').addEventListener('click', () => {
     const fresh = newSubmission();
@@ -3756,8 +3831,9 @@ function setup() {
     contest().filter = 'all';
     $('filter').value = 'all';
     changed();
-    const inputs = $('rows').querySelectorAll('input[data-field="outpost"]');
-    if (inputs.length) inputs[inputs.length - 1].focus();
+    // Sorted, the new row need not be the last one.
+    const input = $('rows').querySelector(`input[data-id="${fresh.id}"][data-field="outpost"]`);
+    if (input) input.focus();
   });
   $('rows').addEventListener('input', tableInput);
   $('rows').addEventListener('change', tableInput);
@@ -3874,11 +3950,10 @@ function fillSkinSamples() {
     li.textContent = text;
     return li;
   }));
-  const heads = $('vote-heads').cloneNode(true);
-  heads.removeAttribute('id');
-  heads.querySelector('#score-head').remove();
-  heads.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'));
-  $('sample-heads').replaceChildren(heads);
+  const heads = [...$('vote-heads').closest('thead').children].map((tr) => tr.cloneNode(true));
+  heads[0].querySelector('#score-head').remove();
+  heads.forEach((tr) => { tr.removeAttribute('id'); tr.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id')); });
+  $('sample-heads').replaceChildren(...heads);
   $('sample-rows').replaceChildren(submissionRow(first, { open: true, left: 0, candidate: true }), submissionRow(second, { open: false, left: 0 }));
   const head = document.createElement('p');
   const strong = document.createElement('strong');

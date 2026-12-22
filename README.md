@@ -25,6 +25,10 @@ To update the page, for example when voting starts on a new contest:
 - Made by Casket for the Meet your Maker community.
 - Font: [Teko](https://fonts.google.com/specimen/Teko) by Indian Type Foundry, SIL Open Font License 1.1
   (`Teko-OFL.txt`).
-- Icons: the accolade, HRV and GenMat emojis of the Meet your Maker Discord server, and the game's badge.
-  Meet your Maker and its art belong to Behaviour Interactive. This is a fan project: Behaviour did not
+- Template art (the badge, the orange texture and the teal background): from the Meet your Winners PSD
+  files by [The Todd](https://thorsten-binder.de/about-me).
+- Icons: the accolade, HRV and GenMat emojis of the Meet your Maker Discord server.
+- Style reference: Meet your Maker UI work by Tara Ogaick,
+  [taraogaick.com/meet-your-maker](https://www.taraogaick.com/meet-your-maker).
+- Meet your Maker and its art belong to Behaviour Interactive. This is a fan project: Behaviour did not
   make or endorse it, and it makes no money.
