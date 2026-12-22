@@ -226,7 +226,7 @@ button.secondary {
 .maker { margin-left: auto; color: var(--muted); font-size: 13px; white-space: nowrap; }
 .maker + .help-button { margin-left: 0; }
 .maker a, .maker-help a { color: var(--accent); }
-.maker-help { margin: 16px 0 0; color: var(--muted); font-size: 14px; }
+.maker-help { margin: 12px 0 0; color: var(--muted); font-size: 12px; }
 
 .help {
   width: min(620px, calc(100vw - 40px));
@@ -277,7 +277,7 @@ button.secondary {
 }
 .help-link:hover { border-color: #ff8421; color: #ff8421; }
 /* The version at the bottom of the help: the commit the page was built from (build.mjs). */
-.help .version { margin: 14px 0 0; }
+.help .version { margin: 0; font-size: 12px; }
 .credits { font-size: 12px; color: var(--muted); }
 .credits a { color: var(--accent); }
 
@@ -384,6 +384,23 @@ code {
 }
 .picker-thumb img { max-width: 100%; max-height: 100%; object-fit: contain; }
 .picker-item span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.marks { display: none; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+label:focus-within > .marks { display: flex; }
+.mark {
+  width: 22px; height: 22px; padding: 0; border: 1px solid var(--line); border-radius: 5px; cursor: pointer;
+  font: inherit; font-size: 14px; line-height: 1; color: var(--muted); background: var(--field);
+}
+.mark:hover, .mark:focus-visible { border-color: var(--text); }
+.mark-plain:hover { color: var(--text); }
+.picker-own { position: relative; display: flex; }
+.picker-own .picker-item { flex: 1; min-width: 0; }
+.picker-remove {
+  position: absolute; top: 4px; right: 4px; width: 24px; height: 24px; padding: 0;
+  font: inherit; font-size: 16px; line-height: 1; color: var(--muted); cursor: pointer;
+  background: var(--field); border: 1px solid var(--line); border-radius: 6px; opacity: 0;
+}
+.picker-own:hover .picker-remove, .picker-remove:focus-visible { opacity: 1; }
+.picker-remove:hover { color: var(--text); border-color: var(--accent); }
 .picker-empty { padding: 0 18px; }
 .picker-foot { padding: 12px 18px 14px; border-top: 1px solid var(--line); }
 .picker-foot button { width: 100%; }
@@ -568,7 +585,7 @@ html:has(dialog[open]) { overflow: hidden; }
 .add-buttons { align-items: center; margin-top: 8px; }
 .add-buttons > button { flex: 0 0 auto; }
 
-/* Above the table: which submissions to show, and Reset my votes… at the other end. */
+/* Above the table: which submissions to show, and Reset… at the other end. */
 .list-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 .list-head > button { flex: 0 0 auto; width: auto; margin: 0; }
 .filter { display: inline-flex; align-items: center; gap: 8px; margin: 0; color: var(--text); }
@@ -618,6 +635,35 @@ td.check-cell:has(input:disabled) .icon-check { cursor: not-allowed; }
 .icon-check input:checked + img { opacity: 1; filter: none; }
 .icon-check input:focus-visible + img { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
 .icon-check input:disabled + img { opacity: .08; }
+/* Your own scores: the switch and the weights above the table, a field under each accolade's icon,
+   and the total in a column of its own. */
+.score-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 8px; }
+.score-bar .help-link { margin-left: 0; }
+.score-switch { display: inline-flex; align-items: center; gap: 8px; margin: 0; color: var(--text); cursor: pointer; }
+/* A switch: a track with a knob that slides to the right when on. */
+.score-switch input {
+  appearance: none; position: relative; flex: 0 0 auto; width: 40px; height: 22px; margin: 0; cursor: pointer;
+  border: 1px solid #56605f; border-radius: 11px; background: var(--field); transition: background .15s, border-color .15s;
+}
+.score-switch input::before {
+  content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%;
+  background: var(--muted); transition: transform .15s, background .15s;
+}
+.score-switch input:checked { border-color: var(--accent); background: var(--accent); }
+.score-switch input:checked::before { transform: translateX(18px); background: #1a0d00; }
+.score-weights { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; color: var(--muted); font-size: 14px; }
+.score-weights[hidden] { display: none; }
+.score-weights label { display: inline-flex; align-items: center; gap: 6px; margin: 0; }
+.score-weights img { width: 20px; height: 20px; object-fit: contain; }
+.score-weights input { width: 58px; margin: 0; padding: 4px 6px; }
+td.check-cell input.score-input {
+  width: 46px; height: auto; margin: 4px auto 0; padding: 3px 4px;
+  font-size: 14px; text-align: center; cursor: text; appearance: textfield; -moz-appearance: textfield;
+}
+.score-input::-webkit-inner-spin-button { appearance: none; margin: 0; }
+td.score { color: var(--text); font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
+tr.candidate td.score { color: var(--warn); }
+
 /* Only where there is a mouse: on a touch screen the hover look would stay after a tap. */
 @media (hover: hover) {
   .icon-check:hover input:not(:disabled):not(:checked) + img { opacity: .5; }
@@ -631,6 +677,20 @@ td.card-head { display: none; }
   background: transparent; color: var(--muted); border: 1px solid var(--line); border-radius: 6px; cursor: pointer;
 }
 .remove:hover { color: var(--error); border-color: var(--error); }
+
+/* The server's emojis in a text. */
+img.emoji { width: 1.4em; height: 1.4em; object-fit: contain; vertical-align: -.35em; }
+
+/* The two choices of Reset…: a button each, its name and what it does. */
+.reset-choice { display: block; width: 100%; margin: 0 0 10px; padding: 12px 14px; text-align: left; }
+.reset-choice b { display: block; font-size: 17px; }
+.reset-choice span { display: block; margin-top: 2px; color: var(--muted); font-size: 14px; line-height: 1.4; }
+.reset-choice:not(:disabled):hover { border-color: var(--accent); }
+.reset-choice.danger:not(:disabled):hover { border-color: var(--error); background: rgba(229, 72, 77, .12); }
+
+/* The check that says there is something to save, with a button for it. */
+.messages li.save-note { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.save-note button.secondary { padding: 3px 12px; font-size: 13px; }
 
 .ballot-box { margin-top: 16px; }
 .ballot-buttons { align-items: center; margin-top: 8px; }
@@ -703,23 +763,30 @@ td.outpost input.link.bad { border-color: var(--error); }
 }
 .discord a.post-link:hover { background: #5865f2; color: #fff; text-decoration: none; }
 
-/* A message that a tap or click left no other trace of, such as why a box cannot be ticked. */
+/* A message that a tap or click left no other trace of, such as why a box cannot be ticked, or that
+   the votes are reset. Filled in the accent colour, so it stands out from the dark page; a skin gives
+   it its own shape (html[data-page-skin], as it is outside #page). */
 .toast {
   position: fixed;
   left: 50%;
   bottom: 20px;
   z-index: 20;
+  width: max-content;
   max-width: min(480px, calc(100vw - 32px));
   margin: 0;
-  padding: 10px 16px;
+  padding: 14px 24px;
   transform: translateX(-50%);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--panel);
-  color: var(--text);
-  font-size: 15px;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, .55);
+  border-radius: 10px;
+  background: var(--accent);
+  color: #1a0d00;
+  font-size: 17px;
+  font-weight: 700;
+  text-align: center;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, .7);
+  animation: toast-in .25s ease-out;
 }
+@keyframes toast-in { from { opacity: 0; transform: translate(-50%, 24px); } }
+@media (prefers-reduced-motion: reduce) { .toast { animation: none; } }
 
 /* While a file is dragged over the page: where it can go (setupDrop in app.js). */
 .drop-hint {
@@ -738,12 +805,16 @@ td.outpost input.link.bad { border-color: var(--error); }
 /*
  * Narrow screens: phones and tablets held upright. The table becomes a card per submission, a
  * grid of 12 columns:
- *   outpost                                     remove
- *   builder
- *   link to the post
- *   Played  Fun  Ingenious  Brutal  Artistic  HRV      (icons, with a caption under each)
- *   Mine  Look  Play  On Discord                       (boxes, with a caption above each)
+ *   Played  Fun  Brutal  Ingenious  Artistic  HRV      (icons, with a caption under each, and
+ *                                                       the field for your own score)
+ *   your total score
+ *   [Fits theme: visually  mechanically]  On Discord    (boxes, with a caption above each; a frame
+ *                                                       around the two of the theme)
  *   notes
+ *   outpost                                     remove
+ *   builder                                     Mine
+ *   link to the post
+ * What is changed often comes first; what is typed in once, last.
  * The table head is hidden; the captions come from data-caption (checkCell in app.js).
  * Fields are 16px, so phones do not zoom in when one is focused.
  */
@@ -829,16 +900,21 @@ td.outpost input.link.bad { border-color: var(--error); }
   .card-builder { flex: 0 1000 auto; color: var(--muted); font-size: 13px; font-weight: 400; }
   .card-minis { flex: 0 0 auto; display: flex; align-items: center; gap: 3px; color: var(--muted); font-size: 12px; }
   .card-minis img { width: 20px; height: 20px; object-fit: contain; }
+  .card-score { margin-right: 4px; color: var(--text); font-size: 15px; font-weight: 700; }
   .card-placed { margin-left: 2px; color: #7fd69a; font-weight: 700; }
   tbody tr.open .card-toggle { border-bottom: 1px solid var(--line); margin-bottom: 4px; }
   td.outpost { display: contents; }
-  tbody td.outpost input { order: 1; grid-column: span 10; width: calc(100% - 8px); min-width: 0; margin: 4px; }
-  td.actions { order: 2; grid-column: span 2; text-align: right; }
-  td.builder { order: 3; grid-column: span 12; }
-  tbody td.outpost input.link { order: 4; grid-column: span 12; margin: 0 4px 4px; }
-  td.icon-cell { order: 5; grid-column: span 2; }
-  td.plain-cell { order: 6; grid-column: span 3; }
-  td.notes { order: 7; grid-column: span 12; }
+  tbody td.outpost input { order: 5; grid-column: span 10; width: calc(100% - 8px); min-width: 0; margin: 4px; }
+  td.actions { order: 6; grid-column: span 2; text-align: right; }
+  td.builder { order: 7; grid-column: span 9; }
+  tbody td.outpost input.link { order: 9; grid-column: span 12; margin: 0 4px 4px; }
+  td.icon-cell { order: 1; grid-column: span 2; }
+  td.score { order: 2; grid-column: span 12; padding: 6px 4px 0; }
+  td.score::before { content: "Your score: "; color: var(--muted); font-size: 13px; font-weight: 400; }
+  tbody tr.own td.score { display: none; }
+  td.plain-cell { order: 3; grid-column: span 4; }
+  td.plain-cell:has([data-field="own"]) { order: 8; grid-column: span 3; }
+  td.notes { order: 4; grid-column: span 12; }
   td.wide input, td.notes textarea { width: 100%; min-width: 0; }
   td.outpost input.link { font-size: 14px; }
   .remove { width: 40px; height: 40px; }
@@ -849,8 +925,24 @@ td.outpost input.link.bad { border-color: var(--error); }
   td.plain-cell::before { content: attr(data-caption); margin-bottom: 4px; }
   td.icon-cell { padding-top: 8px; }
   td.plain-cell { padding-top: 12px; }
+  /* Fits theme: one frame around the two boxes, each cell drawing its half, with the title in the
+     first one reaching over both. On Discord beside it keeps its box at the same height. */
+  td.plain-cell:is(:has([data-field="fitsLook"]), :has([data-field="fitsPlay"]), :has([data-field="placed"])) { margin: 8px 0 4px; padding: 28px 4px 6px; }
+  td.plain-cell:has([data-field="fitsLook"]) { position: relative; margin-left: 4px; border: 1px solid #4a5757; border-right: 0; border-radius: 6px 0 0 6px; }
+  td.plain-cell:has([data-field="fitsPlay"]) { border: 1px solid #4a5757; border-left: 0; border-radius: 0 6px 6px 0; }
+  td.plain-cell:has([data-field="placed"]) { border: 1px solid transparent; }
+  td.plain-cell:has([data-field="fitsLook"])::after { content: "Fits theme"; position: absolute; top: 6px; left: 0; width: 200%; color: var(--text); font-size: 13px; font-weight: 600; }
   .icon-check img { width: 36px; height: 36px; margin: 0 auto; }
   td.check-cell input { width: 24px; height: 24px; }
+  td.check-cell input.score-input { width: 100%; padding: 6px 2px; font-size: 16px; }
+  /* The weights two by two, their fields in line. */
+  .score-weights { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; width: 100%; }
+  .score-weights > span { grid-column: span 2; }
+  .score-weights label { display: flex; }
+  .score-weights input { width: 64px; margin-left: auto; font-size: 16px; }
+  /* The caption stays under its icon, above the field for the score. */
+  td.icon-cell { display: flex; flex-direction: column; align-items: center; }
+  td.icon-cell .score-input { order: 1; }
 }
 </style>
 <!-- The skins: each applies inside an element whose data-skin names it (setupSkin in app.js). -->
@@ -956,19 +1048,45 @@ td.outpost input.link.bad { border-color: var(--error); }
 [data-skin="skiff"] tbody tr.done { background: rgba(253, 132, 33, .06); }
 
 /* Buttons: cut corners. Copy for Discord, the step that ends the voting, is filled orange. */
-[data-skin="skiff"] button.secondary, [data-skin="skiff"] button.primary, [data-skin="skiff"] .help-button, [data-skin="skiff"] #contest-new {
+[data-skin="skiff"] button.primary {
   border-radius: 0;
   clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
 }
-[data-skin="skiff"] button.secondary:not(:disabled):hover { border-color: var(--accent); color: var(--accent); }
+/* Buttons with an outline: one line all the way round, in --edge. The clip runs 1px outside the
+   straight sides, or it would eat the line where a button does not sit on whole pixels; it only cuts
+   the two corners, where the gradients draw the line along the cut. */
+[data-skin="skiff"] button.secondary, [data-skin="skiff"] .help-button {
+  --edge: #56646a;
+  border: 1px solid var(--edge);
+  border-radius: 0;
+  background-image:
+    linear-gradient(45deg, transparent calc(50% - 1.5px), var(--edge) calc(50% - 1px)),
+    linear-gradient(225deg, transparent calc(50% - 1.5px), var(--edge) calc(50% - 1px));
+  background-origin: border-box;
+  background-position: top right, bottom left;
+  background-size: 9px 9px;
+  background-repeat: no-repeat;
+  clip-path: polygon(-1px -1px, calc(100% - 9px) -1px, calc(100% + 1px) 9px, calc(100% + 1px) calc(100% + 1px), 9px calc(100% + 1px), -1px calc(100% - 9px));
+}
+[data-skin="skiff"] .help-button { --edge: var(--accent); }
+[data-skin="skiff"] .help-button:hover { background-color: var(--accent); }
+[data-skin="skiff"] .data-warning > button.secondary { --edge: var(--warn); }
+[data-skin="skiff"] button.secondary:not(:disabled):hover { --edge: var(--accent); color: var(--accent); }
 [data-skin="skiff"] button.copy-main:not(:disabled) {
-  background: var(--accent);
-  border-color: var(--accent);
+  --edge: var(--accent);
+  background-color: var(--accent);
   color: #1a0d00;
   font-weight: 700;
 }
-[data-skin="skiff"] button.copy-main:not(:disabled):hover { background: #ff9a45; color: #1a0d00; }
+[data-skin="skiff"] button.copy-main:not(:disabled):hover { --edge: #ff9a45; background-color: #ff9a45; color: #1a0d00; }
 [data-skin="skiff"] input[type="text"], [data-skin="skiff"] input[type="date"], [data-skin="skiff"] select, [data-skin="skiff"] textarea { border-radius: 0; }
+
+/* The short message at the bottom: an orange plate with the cut corners. */
+html[data-page-skin="skiff"] .toast {
+  border-radius: 0;
+  background: linear-gradient(90deg, #fd8421, #ffa24f 55%, #fd8421);
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+}
 
 [data-skin="skiff"] .discord { border-radius: 0; border-left: 3px solid #5865f2; }
 
@@ -1240,6 +1358,14 @@ html[data-page-skin="visor"], .skin-samples[data-skin="visor"] {
 [data-skin="visor"] button.copy-main:not(:disabled):hover { background: #ece33a; color: var(--board-ink); }
 [data-skin="visor"] .help-button { border-radius: 0; }
 [data-skin="visor"] input[type="text"], [data-skin="visor"] input[type="date"], [data-skin="visor"] select, [data-skin="visor"] textarea { border-radius: 0; }
+/* The short message at the bottom: a yellow plate, as the title bars, with the board's cut corner. */
+html[data-page-skin="visor"] .toast {
+  border-radius: 0;
+  background: #d8cf1a;
+  color: #141405;
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
+}
+
 [data-skin="visor"] .discord { border-radius: 0; }
 
 @media (max-width: 900px) {
@@ -1292,7 +1418,7 @@ html[data-page-skin="visor"], .skin-samples[data-skin="visor"] {
       </div>
       <button type="button" id="data-warning-save" class="secondary">Save to file…</button>
       <button type="button" id="data-warning-dismiss" class="data-warning-dismiss"
-        title="Hide until the page is opened again" aria-label="Hide this warning">×</button>
+        title="Hide it for now. It comes back if you leave without saving." aria-label="Hide this warning">×</button>
     </section>
 
     <section class="status">
@@ -1303,7 +1429,13 @@ html[data-page-skin="visor"], .skin-samples[data-skin="visor"] {
     <section class="list">
       <div class="list-head">
         <label class="filter">Show <select id="filter"></select></label>
-        <button type="button" id="ballot-reset" class="secondary">Reset my votes…</button>
+        <button type="button" id="ballot-reset" class="secondary">Reset…</button>
+      </div>
+      <!-- Your own scores (contest.scoring in app.js): the weights are filled by setupScoreBar. -->
+      <div class="score-bar">
+        <label class="score-switch"><input type="checkbox" role="switch" id="score-on"> Score them myself</label>
+        <a href="#help-scores" class="help-link" data-help-link="help-scores" title="Help: your own scores">?</a>
+        <div id="score-weights" class="score-weights" role="group" aria-label="Weights" hidden><span>Weights:</span></div>
       </div>
       <div class="table-wrap">
         <table>
@@ -1312,11 +1444,12 @@ html[data-page-skin="visor"], .skin-samples[data-skin="visor"] {
               <th title="Your own submission">Mine?</th>
               <th>Outpost</th>
               <th>Builder</th>
-              <th title="Played, and the GenMat emoji (:Genmat:) left on the post">Played</th>
+              <th title="Played, and the GenMat emoji left on the post">Played</th>
+              <th id="score-head" title="Your own scores, averaged by their weights" hidden>Score</th>
               <th id="hrv-head" title="HRV vote: Best Overall">HRV</th>
-              <th title="Fits the theme visually">Look</th>
-              <th title="Fits the theme mechanically">Play</th>
-              <th title="Your vote emojis are on the post">Votes on Discord</th>
+              <th title="The outpost's look, its build and decoration, matches the theme">Fits theme<br>visually</th>
+              <th title="The intended way to play the submission complements the theme">Fits theme<br>mechanically</th>
+              <th title="Your vote emojis are on the post">Votes<br>on Discord</th>
               <th>Notes</th>
               <th></th>
             </tr>
@@ -1330,7 +1463,7 @@ html[data-page-skin="visor"], .skin-samples[data-skin="visor"] {
 
     <fieldset class="ballot-box">
       <legend>Your votes<a href="#help-ballot" class="help-link" data-help-link="help-ballot" title="Help: your votes as a message">?</a></legend>
-      <p class="hint">As Discord shows it. The emojis are the server's own: Discord shows them there, elsewhere they stay names like :Fun:.</p>
+      <p class="hint">As it will look on Discord. The emojis, like :Fun:, only work on our server: rest the mouse on one to see its name.</p>
       <div id="ballot" class="discord"></div>
       <div class="row ballot-buttons">
         <button type="button" id="ballot-copy" class="secondary copy-main">Copy for Discord</button>
@@ -1393,7 +1526,7 @@ html[data-page-skin="visor"], .skin-samples[data-skin="visor"] {
           there already: fill in your builder name. Otherwise <i>New contest…</i> at the top starts a list, named by
           year and month, like <code>2026-12</code>. Fill in the theme, your builder name and the day voting ends.</li>
         <li><b>Add the submissions.</b> Paste the titles of the submission posts into <i>Add submissions</i>.</li>
-        <li><b>Play them.</b> After each raid: leave the GenMat emoji (:Genmat:) on the post and tick <i>Played</i>, give your
+        <li><b>Play them.</b> After each raid: leave the GenMat emoji :Genmat: on the post and tick <i>Played</i>, give your
           votes and write a note while you remember it.</li>
         <li><b>Vote on Discord.</b> When your vote emojis are on a submission's post, tick <i>Votes on Discord</i>.</li>
         <li><b>Keep a file.</b> <i>Save to file…</i> or <i>Download file</i>, so your votes outlast the browser.</li>
@@ -1418,10 +1551,11 @@ html[data-page-skin="visor"], .skin-samples[data-skin="visor"] {
         already; <b>Add an empty row</b> adds one to fill in by hand.</p></details>
     <details id="help-row"><summary>A submission's row</summary>
       <ul>
-        <li><b>Played:</b> you played it and left the GenMat emoji (:Genmat:) on the post.</li>
+        <li><b>Played:</b> you played it and left the GenMat emoji :Genmat: on the post.</li>
         <li><b>Fun, Brutal, Ingenious, Artistic</b> and <b>HRV</b>: your votes.</li>
-        <li><b>Look</b> and <b>Play:</b> it fits the theme visually, or mechanically. Ticked for both, the row is
-          highlighted: a good candidate for your HRV vote.</li>
+        <li><b>Fits theme, visually</b> and <b>mechanically:</b> its look matches the theme, and the intended way to play
+          it complements the theme. Ticked for both, the row is highlighted: a good candidate for your HRV vote. With your own scores on, the highest
+          score is highlighted instead.</li>
         <li><b>Votes on Discord:</b> your vote emojis are on the post.</li>
         <li>Under each outpost, paste the link to its post (in Discord: right-click the post, <i>Copy Message
           Link</i>). <i>Your votes</i> then links the outposts.</li>
@@ -1431,7 +1565,8 @@ html[data-page-skin="visor"], .skin-samples[data-skin="visor"] {
     <details id="help-cards"><summary>On a phone or tablet</summary>
       <p>On a narrow screen every submission is a card. Closed, it shows the outpost, the builder and small icons of
         what you gave: Played, your votes, the HRV vote, and a tick once they are on Discord. Tap the card's name bar
-        to open it and change something, and again to close it.</p></details>
+        to open it and change something, and again to close it. Your votes come first; the names, the link to the post
+        and <i>Mine</i> are at the bottom.</p></details>
     <details id="help-why"><summary>What a box means, and why it cannot be ticked</summary>
       <ul>
         <li><b>On a computer:</b> a table header with an orange dotted underline explains itself: rest the mouse
@@ -1447,19 +1582,34 @@ html[data-page-skin="visor"], .skin-samples[data-skin="visor"] {
       <p>The tiles and checks above the table say what is left: submissions to play, votes, the HRV vote, votes not
         on Discord yet, and the days until voting ends. That one turns yellow a week before the end and red
         three days before; it turns green once all your votes are given and on Discord.</p></details>
+    <details id="help-scores"><summary>Your own scores</summary>
+      <p>Hard to decide? Switch on <b>Score them myself</b> above the table, and every accolade gets a field for a score
+        from 0 to 10. The <b>weights</b> say how much each accolade matters to you: with Fun at 2 and the others at 1,
+        Fun counts twice; at 0 an accolade does not count at all. <b>Score</b> is the average, once everything that
+        counts has a score.</p>
+      <p>As soon as two submissions have a score, the highest one is highlighted as a candidate for your HRV vote,
+        instead of those that fit the theme. The scores are only for you: they give no votes, and they are not in the
+        message for Discord.</p></details>
     <details id="help-discord"><summary>Votes on Discord</summary>
       <p>Tick <b>Votes on Discord</b> once your vote emojis are on a submission's post. That works once the
         submission is played and has a vote. If you change a vote or untick Played after that, the tick goes away
         and the page reminds you to change it on Discord too; tick it again when you did.</p></details>
     <details id="help-ballot"><summary>Your votes, as a message</summary>
       <p><b>Your votes</b> shows them as Discord shows a message. <b>Copy for Discord</b> copies it with the server's
-        emojis (:HRV~1:, :Fun:, :Brutal:, :Ingenious:, :Artistic:) and the links to the posts: Discord turns the
-        names into the emojis when you send it; <b>Copy as plain text</b> copies it without. The count below says whether it
+        emojis (:HRV~1: :Fun: :Brutal: :Ingenious: :Artistic:) and the links to the posts: what you paste
+        has their names, and Discord turns them into the emojis when you send it; <b>Copy as plain text</b> copies it without. The count below says whether it
         fits in one Discord message.</p></details>
-    <details id="help-reset"><summary>Reset my votes</summary>
-      <p><b>Reset my votes…</b>, above the table, takes back every accolade vote and the HRV vote of the contest. Played, the theme
-        ticks and the notes stay. Votes that were on Discord are marked, so you remember to take them back there
-        too.</p></details>
+    <details id="help-reset"><summary>Reset</summary>
+      <p><b>Reset…</b>, above the table, asks what to reset:</p>
+      <ul>
+        <li><b>Votes only</b> takes back every accolade vote and the HRV vote of the contest. Played, the theme ticks,
+          your scores and the notes stay.</li>
+        <li><b>Votes, theme and Discord</b> also clears <i>Fits theme</i> and <i>Votes on Discord</i>. Played, your
+          scores and the notes stay.</li>
+        <li><b>Everything</b> clears those too. The list of submissions, their links and your weights stay.</li>
+      </ul>
+      <p>Emojis you left on Discord stay there, so take them off the posts yourself. After <b>Votes only</b>, the
+        checks above the table remind you which submissions had votes on Discord.</p></details>
   </section>
 
   <section class="help-page" data-help="files" hidden>
@@ -1471,7 +1621,9 @@ html[data-page-skin="visor"], .skin-samples[data-skin="visor"] {
           writes the file after every change and finds it again next time; if the browser asks, press
           <i>Reconnect</i>.</li>
         <li><b>Download file</b> in Firefox saves a copy each time. The status line says when it changed since.</li>
-        <li>The warning that your votes may be lost shows once something changed that is not in a file yet.</li>
+        <li>The warning that your votes may be lost shows once something changed that is not in a file yet. Its
+          × hides it, but it is back when you close or leave the page without saving. Until you save, the checks above
+          the table say so too.</li>
       </ul></details>
     <details id="help-open-file"><summary>Open a file</summary>
       <p><b>Open…</b> reads a saved file, also on another computer, or a <code>votes.ods</code> sheet in the old
@@ -1489,16 +1641,37 @@ html[data-page-skin="visor"], .skin-samples[data-skin="visor"] {
   <section class="help-page" data-help="rules" hidden>
     <details open id="help-rules"><summary>The voting rules</summary>
       <ul>
-        <li>Play all submissions, or as many as you can, and leave the GenMat emoji on every submission you played.</li>
+        <li>Play all submissions, or as many as you can, and leave the GenMat emoji :Genmat: on every submission you played.</li>
         <li>You have as many accolade votes (Fun, Brutal, Ingenious, Artistic) as there are submissions, 0 to 2 per
           submission. If you took part, your own submission counts too, though you cannot vote on it.</li>
         <li>You have one HRV vote for Best Overall. The Best Overall winner gets the Master Builder title on Discord.</li>
       </ul></details>
   </section>
 
-  <p class="hint version">Version <code data-version>4ad2898</code></p>
+  <p class="hint version">Version <code data-version>2787e57</code></p>
   <form method="dialog">
     <button class="primary">Close</button>
+  </form>
+</dialog>
+
+<!-- Reset… (openReset in app.js): each choice says what it resets. -->
+<dialog id="reset-dialog" class="ask reset-dialog" aria-labelledby="reset-title">
+  <h2 id="reset-title">What do you want to reset?</h2>
+  <form method="dialog">
+    <button value="votes" id="reset-votes" class="secondary reset-choice">
+      <b>Votes only</b>
+      <span id="reset-votes-text"></span>
+    </button>
+    <button value="marks" id="reset-marks" class="secondary reset-choice">
+      <b>Votes, theme and Discord</b>
+      <span>Also clears "Fits theme" and "On Discord". Played, scores and notes stay.</span>
+    </button>
+    <button value="everything" id="reset-everything" class="secondary danger reset-choice">
+      <b>Everything</b>
+      <span>Clears votes, Played :Genmat:, theme ticks, scores and notes. The list of submissions stays.</span>
+    </button>
+    <p id="reset-discord" class="hint">Emojis you left on Discord stay there: take them off the posts yourself.</p>
+    <div class="ask-buttons"><button value="cancel" class="secondary" autofocus>Cancel</button></div>
   </form>
 </dialog>
 
@@ -1553,7 +1726,8 @@ html[data-page-skin="visor"], .skin-samples[data-skin="visor"] {
  * Meet your Toolkit: the shared core of the tools (Thumbnails, Contest Management, Stream; Votes and the Theme selection tab use only this file).
  *
  * The core files are plain scripts, loaded before the tool's own app.js in this order:
- * base.js, draw.js, assets.js, textbox.js, picker.js, shot.js, input.js, text.js, backgrounds.js, settings.js
+ * base.js, draw.js, assets.js, textbox.js, marks.js, images.js, picker.js, shot.js, input.js, text.js, backgrounds.js,
+ * zip.js, settings.js
  * (Contest Management leaves out text.js). build.mjs joins them
  * into one page. They share one global scope with the tool.
  *
@@ -1614,8 +1788,8 @@ function loadImage(path) {
   });
 }
 
-// Loads the page's own images (name: path) into state.images, and every asset of LIBRARY
-// (written by build.mjs into library.js) into state.library.
+// Loads the page's own images (name: path) into state.images, every asset of LIBRARY
+// (written by build.mjs into library.js) into state.library, and your own images into state.custom.
 async function loadImages(pageImages) {
   await assetsReady();
   const names = Object.keys(pageImages);
@@ -1623,15 +1797,17 @@ async function loadImages(pageImages) {
   names.forEach((name, i) => { state.images[name] = images[i]; });
   const library = await Promise.all(LIBRARY.map((e) => loadImage(e.src)));
   LIBRARY.forEach((e, i) => { state.library[e.key] = { ...e, img: library[i] }; });
+  // Your own images (core/images.js), before the tool puts back what it kept, which may name them.
+  if (typeof loadOwnImages === 'function') await loadOwnImages();
 }
 
 // ---------------------------------------------------------------- the maker
 
 /*
- * Casket makes the tools and helps with problems. Every tool shows a link to them in its header,
- * next to Help, and a line at the end of its Help dialog, also inside the toolkit page. url opens
- * the Meet your Maker Discord server, where people find Casket: Casket prefers that to a direct
- * link to their profile.
+ * Casket makes the tools and helps with problems. Every tool names them in its header, next
+ * to Help, and in a line at the end of its Help dialog, also inside the toolkit page. The link is on
+ * the word Discord and opens the Meet your Maker Discord server, where people find Casket: Casket
+ * prefers that to a direct link to their profile.
  */
 const MAKER = {
   name: 'Casket',
@@ -1640,12 +1816,12 @@ const MAKER = {
 };
 
 function addMakerLink() {
-  const link = () => {
+  const link = (text) => {
     const a = document.createElement('a');
     a.href = MAKER.url;
     a.target = '_blank';
     a.rel = 'noopener';
-    a.textContent = MAKER.name;
+    a.textContent = text;
     return a;
   };
   // A page whose top bar is full (data-no-maker) names the maker only in its help.
@@ -1654,18 +1830,36 @@ function addMakerLink() {
     const credit = document.createElement('span');
     credit.className = 'maker';
     credit.title = `Questions, ideas or problems? Ask ${MAKER.name} on ${MAKER.where}.`;
-    credit.append('Made by ', link());
+    credit.append(`Made by ${MAKER.name} · `, link('Discord'));
     help.before(credit);
   }
-  const form = document.querySelector('dialog.help form[method="dialog"]');
-  if (form) {
+  const version = document.querySelector('dialog.help .version');
+  if (version) {
     const p = document.createElement('p');
     p.className = 'maker-help';
-    p.append(`Made by ${MAKER.name}. Questions, ideas or problems: ask `, link(), ` on ${MAKER.where}.`);
-    form.before(p);
+    p.append(`Made by ${MAKER.name}. Questions, ideas or problems: reach out on `, link(MAKER.where), '.');
+    version.before(p);
   }
 }
 addMakerLink();
+
+// The credits at the end of the help, the same in every tool, above the maker and the version.
+const CREDITS = `Template art (Harvey, logo, badge, textures): from the Meet your Winners PSD files by <a href="https://thorsten-binder.de/about-me" target="_blank" rel="noopener">The Todd</a>.<br>
+  Game art: Behaviour Interactive, through the <a href="https://meetyourmaker.fandom.com/wiki/Meet_Your_Maker_Wiki" target="_blank" rel="noopener">Meet Your Maker Wiki</a>.
+  Enforcer and Hornet renders: from the portfolio of Léo Ferland L'Abbé.<br>
+  Font: <a href="https://fonts.google.com/specimen/Teko" target="_blank" rel="noopener">Teko</a> by Indian Type Foundry, SIL Open Font License 1.1.<br>
+  Style reference: Meet your Maker UI work by Tara Ogaick,
+  <a href="https://www.taraogaick.com/meet-your-maker" target="_blank" rel="noopener">taraogaick.com/meet-your-maker</a>.`;
+
+function addCredits() {
+  const maker = document.querySelector('dialog.help .maker-help');
+  if (!maker) return;
+  const p = document.createElement('p');
+  p.className = 'credits';
+  p.innerHTML = CREDITS;
+  maker.before(p);
+}
+addCredits();
 
 // ---------------------------------------------------------------- folding the menu
 
@@ -1741,6 +1935,78 @@ const TINTS = [
 const PANEL_FILL = 'rgba(8, 14, 13, 0.88)';
 const OUTLINE = 3;
 
+// ---------------------------------------------------------------- coloured words
+
+/*
+ * Words between stars take a colour: "*BEST*" the accent colour of the text (orange, or white in
+ * orange text), "*yellow:BEST*" a colour of MARK_COLORS by name, in any case ("*YELLOW:BEST*" too,
+ * for texts the tools put in capitals). A colon counts only after a known name, so "*THEME: X*"
+ * is accent text with its colon. A star without its partner colours the rest of the line.
+ */
+const MARK_COLORS = {
+  orange: COLORS.orange,
+  yellow: '#faf738', // MYM yellow, as in TINTS
+  white: COLORS.white,
+  teal: '#3fd0c9',
+  red: '#e5484d',
+  dark: COLORS.dark,
+};
+
+// "THE *yellow:SPOOKY* MONTH" becomes runs: [{ text: 'THE ' }, { text: 'SPOOKY', accent: true,
+// name: 'yellow', color: '#faf738' }, { text: ' MONTH' }]. accent: between stars; name and color
+// only for a named colour.
+function markRuns(line) {
+  return String(line).split('*').map((part, i) => {
+    if (i % 2 === 0) return { text: part, accent: false, name: '', color: '' };
+    const m = /^([a-z]+):/i.exec(part);
+    const name = m && MARK_COLORS[m[1].toLowerCase()] ? m[1].toLowerCase() : '';
+    return { text: name ? part.slice(m[0].length) : part, accent: true, name, color: name ? MARK_COLORS[name] : '' };
+  }).filter((r) => r.text);
+}
+
+// The colour of a run in text of colour color, whose accent is accent.
+function runColor(run, color, accent) {
+  return run.color || (run.accent ? accent : color);
+}
+
+// The accent of text in colour color: orange, or white in orange text.
+function accentFor(color) {
+  return String(color).toLowerCase() === COLORS.orange ? COLORS.white : COLORS.orange;
+}
+
+// The text without its marks, as it reads.
+function plainText(text) {
+  return markRuns(text).map((r) => r.text).join('');
+}
+
+// A run's text written with its marks again.
+function markedText(run, text = run.text) {
+  if (!text || !run.accent) return text;
+  return `*${run.name ? `${run.name}:` : ''}${text}*`;
+}
+
+// The words of a text, each with its own marks, so the text can break between any two of them:
+// "*yellow:BIG WIDE* WORLD" gives "*yellow:BIG*", "*yellow:WIDE*" and "WORLD".
+function markedWords(text) {
+  const words = [''];
+  for (const run of markRuns(text)) {
+    run.text.split(' ').forEach((part, i) => {
+      if (i) words.push('');
+      words[words.length - 1] += markedText(run, part);
+    });
+  }
+  return words.filter(Boolean);
+}
+
+// A text the tool joins with others, such as "<outpost> by <username>": a star without its
+// partner is left out, so it does not colour the words after it.
+function closedMarks(text) {
+  const s = String(text);
+  if ((s.match(/\*/g) || []).length % 2 === 0) return s;
+  const last = s.lastIndexOf('*');
+  return s.slice(0, last) + s.slice(last + 1);
+}
+
 // Levels adjustment of the banner template ("Tonwertkorrektur 1").
 const SHOT_LEVELS = { inBlack: 56, inWhite: 238, gamma: 0.94 };
 
@@ -1751,7 +2017,7 @@ const state = {
   coverDraft: null, // { x0, y0, x1, y1 } in canvas pixels while a box is dragged
   images: {}, // the page's own images, by name
   library: {}, // key: { key, label, group, src, img }
-  custom: [], // images added with "Add your own image…" in this session: { key, label, src, img, custom: true }
+  custom: [], // your own images, kept in this browser (core/images.js): { key, label, src, img, custom: true, hash, blob }
   messages: [], // { kind: 'error' | 'warn', text } of the last drawing
 };
 let nextAssetId = 1;
@@ -1950,6 +2216,10 @@ setupHelp();
  * "Open…" reads such a file, or a votes.ods sheet in the layout used before this tool; so does
  * dropping one onto the page. A contest opened from its file, or downloaded, is safe there until it
  * changes (db.files): only then does the page warn that the votes may be lost.
+ * Your own scores (contest.scoring) are a help for choosing: a score from 0 to 10 per accolade, each
+ * accolade with a weight you set, and the weighted average as the submission's total. They are only
+ * for the voter: the contest is decided by votes, and nothing about scores goes into the message for
+ * Discord.
  * The page can come with the latest contest, without votes (latest-contest.myv, see readShipped).
  *
  * Only core/base.js of the toolkit's core is loaded: assets, $, pad2, closeOnBackdrop.
@@ -1974,6 +2244,8 @@ const DISCORD_LIMIT = 2000;
 const GENMAT_ICON = 'assets/discord/genmat.webp';
 const GENMAT_EMOJI = ':Genmat:';
 const MAX_PER_SUBMISSION = 2;
+const MAX_SCORE = 10;
+const MAX_WEIGHT = 10;
 
 const FILTERS = {
   all: { label: 'All', test: () => true },
@@ -1992,12 +2264,23 @@ const FILTERS = {
  *       browser only, never in the file.
  * contest: { id ("2026-10"), theme, description (of the theme),
  *            me (your builder name), votingEnds ("2026-10-31"),
- *            filter, submissions: [submission], updated (ISO time) }
+ *            filter, scoring: { on, weights: { fun, brutal, ingenious, artistic } } (your own
+ *            scores, 0 to MAX_WEIGHT each), submissions: [submission], updated (ISO time) }
  * submission: { id, outpost, builder, link, own, played (GenMat emoji left on the post),
- *               votes: { fun, brutal, ingenious, artistic }, hrv, fitsLook, fitsPlay, placed,
+ *               votes: { fun, brutal, ingenious, artistic }, scores: { the same: 0 to MAX_SCORE,
+ *               or null while not scored }, hrv, fitsLook, fitsPlay, placed,
  *               changedAfterPlacing, notes }
  */
 let db = { version: 1, current: null, contests: {}, files: {} };
+
+// An object with a value for each accolade.
+const perAccolade = (value) => Object.fromEntries(ACCOLADES.map((a) => [a.key, value(a.key)]));
+
+// A number from a file or a field, kept between 0 and max; null if it is none.
+function numberUpTo(value, max) {
+  if (value === null || value === undefined || value === '' || !Number.isFinite(+value)) return null;
+  return Math.min(max, Math.max(0, +value));
+}
 
 const newId = () => `s${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
 
@@ -2007,13 +2290,16 @@ function thisMonth() {
 }
 
 function newContest(id) {
-  return { id, theme: '', description: '', me: '', votingEnds: '', filter: 'all', submissions: [], updated: new Date().toISOString() };
+  return {
+    id, theme: '', description: '', me: '', votingEnds: '', filter: 'all',
+    scoring: { on: false, weights: perAccolade(() => 1) }, submissions: [], updated: new Date().toISOString(),
+  };
 }
 
 function newSubmission(outpost = '', builder = '') {
   return {
     id: newId(), outpost, builder, link: '', own: false, played: false,
-    votes: { fun: false, brutal: false, ingenious: false, artistic: false },
+    votes: perAccolade(() => false), scores: perAccolade(() => null),
     hrv: false, fitsLook: false, fitsPlay: false, placed: false, changedAfterPlacing: false, notes: '',
   };
 }
@@ -2023,12 +2309,13 @@ function cleanSubmission(s) {
   const base = newSubmission();
   const out = { ...base };
   for (const key of Object.keys(base)) {
-    if (key === 'votes') continue;
+    if (key === 'votes' || key === 'scores') continue;
     if (s && typeof s[key] === typeof base[key]) out[key] = s[key];
   }
   // Earlier versions kept played ('', 'played', 'aborted') and the GenMat emoji apart.
   if (s && typeof s.played === 'string') out.played = !!s.played || !!s.genmat;
   for (const a of ACCOLADES) out.votes[a.key] = !!(s && s.votes && s.votes[a.key]);
+  out.scores = perAccolade((key) => numberUpTo(s && s.scores && s.scores[key], MAX_SCORE));
   // Votes can only be on Discord for a played submission that has votes (see placeBlocker).
   if (placeBlocker(out)) out.placed = false;
   if (!out.id) out.id = newId();
@@ -2039,6 +2326,10 @@ function cleanContest(c) {
   const out = newContest(String(c.id || thisMonth()));
   for (const key of ['theme', 'description', 'me', 'votingEnds', 'updated', 'filter']) if (typeof c[key] === 'string') out[key] = c[key];
   if (!FILTERS[out.filter]) out.filter = 'all';
+  if (c.scoring) {
+    out.scoring.on = c.scoring.on === true;
+    out.scoring.weights = perAccolade((key) => numberUpTo(c.scoring.weights && c.scoring.weights[key], MAX_WEIGHT) ?? 1);
+  }
   out.submissions = Array.isArray(c.submissions) ? c.submissions.map(cleanSubmission) : [];
   return out;
 }
@@ -2070,6 +2361,37 @@ function tally(c) {
     played,
     withVotes: others.filter((s) => voteCount(s) || s.hrv),
   };
+}
+
+// ---------------------------------------------------------------- your own scores
+
+// The accolades that count for the total: those with a weight above 0.
+const weighted = (c) => ACCOLADES.filter((a) => c.scoring.weights[a.key] > 0);
+
+// Those of them a submission has no score for yet.
+const unscored = (c, s) => weighted(c).filter((a) => s.scores[a.key] === null);
+
+// A submission's total: the average of its scores, each counted by its accolade's weight. null until
+// every accolade that counts is scored, so totals can be compared.
+function totalScore(c, s) {
+  const counted = weighted(c);
+  if (s.own || !counted.length || unscored(c, s).length) return null;
+  const weights = counted.reduce((n, a) => n + c.scoring.weights[a.key], 0);
+  const sum = counted.reduce((n, a) => n + c.scoring.weights[a.key] * s.scores[a.key], 0);
+  return Math.round((sum / weights) * 100) / 100;
+}
+
+const totalText = (total) => (total === null ? '–' : String(Math.round(total * 10) / 10));
+
+// The submissions highlighted as good candidates for the HRV vote: with your own scores on, the
+// highest total (several if they are equal) once two submissions have one; otherwise those that
+// fit the theme in look and in play.
+function hrvCandidates(c) {
+  if (!c.scoring.on) return new Set(c.submissions.filter((s) => !s.own && s.fitsLook && s.fitsPlay));
+  const totals = c.submissions.map((s) => [s, totalScore(c, s)]).filter(([, total]) => total !== null);
+  if (totals.length < 2) return new Set();
+  const best = Math.max(...totals.map(([, total]) => total));
+  return new Set(totals.filter(([, total]) => total === best).map(([s]) => s));
 }
 
 // ---------------------------------------------------------------- keeping the state
@@ -2173,6 +2495,7 @@ async function linkRememberedFile() {
   fileHandle = null;
   fileState = 'none';
   fileSavedAt = null;
+  dataWarningDismissed = false;
   dirtySinceFile = false;
   const c = contest();
   const handle = c && window.showSaveFilePicker ? await rememberedHandle(c.id) : null;
@@ -2250,6 +2573,7 @@ function renderFileStatus(stored) {
   const reconnectButton = $('file-reconnect');
   reconnectButton.hidden = fileState !== 'reconnect';
   if (!c) { status.textContent = ''; return; }
+  browserKeeps = stored;
   const browser = stored ? 'Kept in this browser.' : 'This browser does not keep it: save to a file.';
   let file;
   if (fileState === 'linked') {
@@ -2270,19 +2594,22 @@ function renderFileStatus(stored) {
   }
   status.textContent = `${browser} ${file}`;
   status.classList.toggle('warn', !stored || fileState === 'reconnect' || (fileState !== 'linked' && dirtySinceFile));
-  renderDataWarning(c, stored);
+  renderDataWarning(c);
+  renderSaveNote();
 }
 
 // The banner at the top of the page: louder than the status line by the file buttons, because the
 // browser's storage is not reliable (some browsers and systems clear it when they close). It shows
-// while the contest is not safely in a file, until it is hidden with its × for this visit.
+// while the contest is not safely in a file. Its × hides it until the contest is saved and changes
+// again, another contest is shown, or the page is closed or left without saving. The checks keep a
+// line about it all the while (renderSaveNote).
 let dataWarningDismissed = false;
-function renderDataWarning(c, stored) {
-  const box = $('data-warning');
-  const detail = $('data-warning-detail');
-  const button = $('data-warning-save');
+let browserKeeps = true; // whether the last write to the browser's storage worked
+
+// Why the contest shown is not safe, as the banner says it, or null if it is in a file.
+function unsavedText(c) {
   let text = null;
-  if (!stored) {
+  if (!browserKeeps) {
     text = 'This browser does not keep them at all: they are gone when the page closes. Save them to a file now.';
   } else if (fileState === 'reconnect') {
     text = `${fileHandle.name} is not written right now, so changes are only kept in this browser, and some browsers and systems clear that when they close. Press Reconnect.`;
@@ -2295,10 +2622,45 @@ function renderDataWarning(c, stored) {
   } else if (fileState === 'none') {
     text = 'They are only kept in this browser, and some browsers and systems clear that when they close. Save them to a file to keep them between sessions.';
   }
-  box.hidden = !c || !text || dataWarningDismissed;
-  if (box.hidden) return;
-  detail.textContent = text;
-  button.textContent = fileState === 'reconnect' ? 'Reconnect' : $('file-save').textContent;
+  return text;
+}
+
+const saveLabel = () => (fileState === 'reconnect' ? 'Reconnect' : $('file-save').textContent);
+const saveNow = () => (fileState === 'reconnect' ? reconnect() : saveToFile());
+
+function renderDataWarning(c) {
+  const text = c && unsavedText(c);
+  if (!text) dataWarningDismissed = false;
+  $('data-warning').hidden = !text || dataWarningDismissed;
+  if (!text) return;
+  $('data-warning-detail').textContent = text;
+  $('data-warning-save').textContent = saveLabel();
+}
+
+// The first line of the checks while the contest is not safely in a file, also with the banner hidden.
+function renderSaveNote() {
+  const c = contest();
+  const list = $('checks');
+  const old = list.querySelector('.save-note');
+  if (old) old.remove();
+  if (!c || !unsavedText(c)) return;
+  const li = document.createElement('li');
+  li.className = 'warn save-note';
+  const text = document.createElement('span');
+  text.textContent = 'Changes not saved to a file yet.';
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'secondary';
+  button.textContent = saveLabel();
+  button.addEventListener('click', saveNow);
+  li.append(text, button);
+  list.prepend(li);
+}
+
+// Brings the banner back after its ×, if there still is something to save.
+function recallDataWarning() {
+  dataWarningDismissed = false;
+  renderDataWarning(contest());
 }
 
 // ---------------------------------------------------------------- opening files
@@ -2587,12 +2949,14 @@ function exportCsv() {
   const x = (b) => (b ? 'x' : '');
   const rows = [
     ['Theme:', c.theme], ['Description:', c.description], [],
-    ['outpost', 'builder', 'link', 'mine', 'played', ...ACCOLADES.map((a) => a.key), 'hrv', 'visually', 'mechanically', 'on discord', 'notes'],
+    ['outpost', 'builder', 'link', 'mine', 'played', ...ACCOLADES.map((a) => a.key), 'hrv', 'visually', 'mechanically', 'on discord', 'notes', ...(c.scoring.on ? [...ACCOLADES.map((a) => `${a.key} score`), 'score'] : [])],
     ...c.submissions.map((s) => [
       s.outpost, s.builder, s.link, x(s.own), x(s.played),
       ...ACCOLADES.map((a) => x(s.votes[a.key])), x(s.hrv), x(s.fitsLook), x(s.fitsPlay), x(s.placed), s.notes,
+      ...(c.scoring.on ? [...ACCOLADES.map((a) => s.scores[a.key] ?? ''), totalScore(c, s) ?? ''] : []),
     ]),
   ];
+  if (c.scoring.on) rows.push([], ['weights'], ACCOLADES.map((a) => a.key), ACCOLADES.map((a) => c.scoring.weights[a.key]));
   const t = tally(c);
   rows.push([], ['votes available', 'votes given', 'votes remaining'], [t.budget, t.given, t.budget - t.given]);
   downloadText(`votes-${c.id}.csv`, '﻿' + rows.map((r) => r.map(csvCell).join(',')).join('\r\n'), 'text/csv');
@@ -2658,7 +3022,7 @@ function renderBallot() {
     const h = document.createElement('p');
     const label = document.createElement('strong');
     label.textContent = g.label;
-    h.append(iconImg(g.icon, ''), ' ', label);
+    h.append(emojiImg(g.icon, g.emoji), ' ', label);
     const list = document.createElement('ul');
     for (const s of g.entries) {
       const li = document.createElement('li');
@@ -2710,6 +3074,9 @@ let toastTimer = null;
 function showToast(text) {
   const toast = $('toast');
   toast.textContent = text;
+  // Hidden for a moment, so a message that follows another slides in too.
+  toast.hidden = true;
+  void toast.offsetWidth;
   toast.hidden = false;
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { toast.hidden = true; }, 3000);
@@ -2752,6 +3119,27 @@ function iconImg(path, alt) {
   return img;
 }
 
+// One of the server's emojis in a text: the picture, with its name on hover and when copied, as in
+// Discord.
+function emojiImg(icon, name) {
+  const img = iconImg(icon, name);
+  img.className = 'emoji';
+  img.title = name;
+  return img;
+}
+
+// Emoji names in the page's own texts (:Fun:) become the emojis.
+function fillEmojis() {
+  const icons = { [HRV_EMOJI]: HRV_ICON, [GENMAT_EMOJI]: GENMAT_ICON, ...Object.fromEntries(ACCOLADES.map((a) => [a.emoji, a.icon])) };
+  const names = new RegExp(`(${Object.keys(icons).join('|')})`);
+  for (const root of [$('page'), $('help'), $('reset-dialog')]) {
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const found = [];
+    while (walker.nextNode()) if (names.test(walker.currentNode.data)) found.push(walker.currentNode);
+    for (const node of found) node.replaceWith(...node.data.split(names).filter(Boolean).map((part) => (icons[part] ? emojiImg(icons[part], part) : part)));
+  }
+}
+
 function fillContestList() {
   const select = $('contest');
   select.innerHTML = '';
@@ -2774,6 +3162,7 @@ function fillContestForm() {
   $('c-me').value = c.me;
   $('c-ends').value = c.votingEnds;
   $('filter').value = c.filter;
+  renderScoreBar();
   renderTable();
   renderSummary();
 }
@@ -2802,6 +3191,94 @@ function checkCell(s, field, { label, caption = label, disabled = false, title =
     td.appendChild(box);
   }
   return td;
+}
+
+// The field for your own score, under an accolade's icon.
+function scoreInput(s, a) {
+  const input = document.createElement('input');
+  input.type = 'number';
+  input.className = 'score-input';
+  input.min = 0;
+  input.max = MAX_SCORE;
+  input.step = 'any';
+  input.inputMode = 'decimal';
+  input.placeholder = '–';
+  input.value = s.scores[a.key] ?? '';
+  input.dataset.id = s.id;
+  input.dataset.field = `scores.${a.key}`;
+  input.title = `Your score for ${a.label}, 0 to ${MAX_SCORE}`;
+  input.setAttribute('aria-label', `${input.title}: ${s.outpost || 'submission'}`);
+  return input;
+}
+
+function scoreCell(c, s) {
+  const td = document.createElement('td');
+  td.className = 'score';
+  fillScoreCell(td, c, s);
+  return td;
+}
+
+function fillScoreCell(td, c, s) {
+  const total = totalScore(c, s);
+  td.textContent = s.own ? '' : totalText(total);
+  const missing = unscored(c, s).map((a) => a.label);
+  td.title = s.own ? 'Your own submission' : total !== null ? 'Your scores, averaged by their weights'
+    : missing.length ? `Not scored yet: ${listText(missing)}` : 'Give at least one accolade a weight above 0';
+}
+
+const hrvTitle = (c, s, candidate) => {
+  if (s.own) return 'Your own submission';
+  if (!candidate) return 'HRV vote: Best Overall';
+  return `HRV vote: Best Overall. ${c && c.scoring.on ? 'Your highest score so far' : 'Fits the theme in look and play'}: a good candidate`;
+};
+
+// After a score or a weight changed: totals and candidates, without drawing the table anew, so the
+// field being typed in stays as it is.
+function refreshScores() {
+  const c = contest();
+  const candidates = hrvCandidates(c);
+  for (const tr of $('rows').children) {
+    const s = c.submissions.find((x) => x.id === tr.dataset.id);
+    const cell = tr.querySelector('td.score');
+    if (cell) fillScoreCell(cell, c, s);
+    tr.classList.toggle('candidate', candidates.has(s));
+    tr.querySelector('input[data-field="hrv"]').closest('td').title = hrvTitle(c, s, candidates.has(s));
+    tr.querySelector('td.card-head').replaceWith(cardHead(s, openCards.has(s.id)));
+  }
+}
+
+// The switch for your own scores and, while they are on, a weight for each accolade.
+function renderScoreBar() {
+  const c = contest();
+  $('score-on').checked = c.scoring.on;
+  $('score-weights').hidden = !c.scoring.on;
+  for (const a of ACCOLADES) $(`weight-${a.key}`).value = c.scoring.weights[a.key];
+}
+
+function setupScoreBar() {
+  $('score-on').addEventListener('change', (e) => {
+    contest().scoring.on = e.target.checked;
+    renderScoreBar();
+    changed();
+  });
+  for (const a of ACCOLADES) {
+    const label = document.createElement('label');
+    const input = document.createElement('input');
+    input.type = 'number';
+    input.id = `weight-${a.key}`;
+    input.min = 0;
+    input.max = MAX_WEIGHT;
+    input.step = 'any';
+    input.inputMode = 'decimal';
+    label.append(iconImg(a.icon, ''), a.label, input);
+    $('score-weights').append(label);
+    input.addEventListener('input', () => {
+      contest().scoring.weights[a.key] = numberUpTo(input.value, MAX_WEIGHT) ?? 0;
+      refreshScores();
+      changed({ table: false });
+    });
+    input.addEventListener('change', () => { input.value = contest().scoring.weights[a.key]; });
+  }
 }
 
 function textCell(s, field, placeholder, className = '') {
@@ -2895,6 +3372,15 @@ function cardHead(s, open) {
     if (s.played) given.push(iconImg(GENMAT_ICON, 'Played'));
     for (const a of ACCOLADES) if (s.votes[a.key]) given.push(iconImg(a.icon, a.label));
     if (s.hrv) given.push(iconImg(HRV_ICON, 'HRV vote'));
+    const c = contest();
+    const total = c && c.scoring.on ? totalScore(c, s) : null;
+    if (total !== null) {
+      const score = document.createElement('span');
+      score.className = 'card-score';
+      score.title = 'Your score';
+      score.textContent = totalText(total);
+      given.unshift(score);
+    }
     if (s.placed) {
       const tick = document.createElement('span');
       tick.className = 'card-placed';
@@ -2920,35 +3406,39 @@ function syncPulse() {
 }
 
 // One submission's row: a table row on wide screens, a card on narrow ones (style.css). open: the
-// card shows all its boxes; left: accolade votes still to give, for the boxes that cannot be ticked.
-function submissionRow(s, { open, left }) {
+// card shows all its boxes; left: accolade votes still to give, for the boxes that cannot be ticked;
+// candidate: highlighted for the HRV vote; c: the contest, for your own scores (the skin dialog's
+// examples have none).
+function submissionRow(s, { open, left, candidate = false, c = null }) {
+  const scoring = !!c && c.scoring.on;
   const tr = document.createElement('tr');
   tr.dataset.id = s.id;
   tr.classList.toggle('open', open);
   tr.appendChild(cardHead(s, open));
   tr.classList.toggle('own', s.own);
   tr.classList.toggle('done', !s.own && !!s.played);
-  // Fits the theme in look and in play: a good candidate for the HRV vote.
-  const candidate = !s.own && s.fitsLook && s.fitsPlay;
   tr.classList.toggle('candidate', candidate);
   const n = voteCount(s);
-  tr.appendChild(checkCell(s, 'own', { label: 'Mine', caption: 'Mine', title: 'Your own submission: it gets no votes and does not count for the number of votes' }));
+  tr.appendChild(checkCell(s, 'own', { label: 'Mine', caption: 'Mine', title: 'Your own submission: it gets no votes from you' }));
   tr.append(outpostCell(s), textCell(s, 'builder', 'Builder', 'wide builder'));
-  tr.appendChild(checkCell(s, 'played', { label: 'Played', disabled: s.own, title: `Played, and the GenMat emoji (${GENMAT_EMOJI}) left on the post`, icon: GENMAT_ICON }));
+  tr.appendChild(checkCell(s, 'played', { label: 'Played', disabled: s.own, title: 'Played, and the GenMat emoji left on the post', icon: GENMAT_ICON }));
   for (const a of ACCOLADES) {
     const on = s.votes[a.key];
     let why = '';
     if (s.own) why = 'Your own submission';
     else if (!on && n >= MAX_PER_SUBMISSION) why = `At most ${MAX_PER_SUBMISSION} votes per submission`;
     else if (!on && left <= 0) why = 'No votes left';
-    tr.appendChild(checkCell(s, `votes.${a.key}`, { label: a.label, disabled: !!why, title: why || a.label, icon: a.icon }));
+    const cell = checkCell(s, `votes.${a.key}`, { label: a.label, disabled: !!why, title: why || a.label, icon: a.icon });
+    if (scoring && !s.own) cell.append(scoreInput(s, a));
+    tr.appendChild(cell);
   }
+  if (scoring) tr.appendChild(scoreCell(c, s));
   tr.appendChild(checkCell(s, 'hrv', {
     label: 'HRV vote', caption: 'HRV', disabled: s.own, icon: HRV_ICON,
-    title: s.own ? 'Your own submission' : candidate ? 'HRV vote: Best Overall. Fits the theme in look and play: a good candidate' : 'HRV vote: Best Overall',
+    title: hrvTitle(c, s, candidate),
   }));
-  tr.appendChild(checkCell(s, 'fitsLook', { label: 'Fits the theme: look', caption: 'Look', disabled: s.own, title: s.own ? 'Your own submission' : 'Fits the theme visually' }));
-  tr.appendChild(checkCell(s, 'fitsPlay', { label: 'Fits the theme: play', caption: 'Play', disabled: s.own, title: s.own ? 'Your own submission' : 'Fits the theme mechanically' }));
+  tr.appendChild(checkCell(s, 'fitsLook', { label: 'Fits theme visually', caption: 'visually', disabled: s.own, title: s.own ? 'Your own submission' : "The outpost's look, its build and decoration, matches the theme" }));
+  tr.appendChild(checkCell(s, 'fitsPlay', { label: 'Fits theme mechanically', caption: 'mechanically', disabled: s.own, title: s.own ? 'Your own submission' : 'The intended way to play the submission complements the theme' }));
   const blocked = placeBlocker(s);
   // Votes taken back after they were on Discord: ticking says they are taken back there too.
   const takenBack = !!blocked && !s.own && s.changedAfterPlacing;
@@ -2982,11 +3472,13 @@ function renderTable() {
   const t = tally(c);
   const left = t.budget - t.given;
   body.innerHTML = '';
+  $('score-head').hidden = !c.scoring.on;
+  const candidates = hrvCandidates(c);
   const shown = c.submissions.filter(FILTERS[c.filter].test);
   $('empty').hidden = c.submissions.length > 0;
   $('filtered-out').hidden = !c.submissions.length || shown.length > 0;
   for (const s of shown) {
-    body.appendChild(submissionRow(s, { open: openCards.has(s.id), left }));
+    body.appendChild(submissionRow(s, { open: openCards.has(s.id), left, candidate: candidates.has(s), c }));
   }
   body.querySelectorAll('textarea').forEach(fitRows);
   if (focused) {
@@ -3064,6 +3556,7 @@ function renderSummary() {
     li.textContent = text;
     list.appendChild(li);
   }
+  renderSaveNote();
   renderBallot();
 }
 
@@ -3083,6 +3576,15 @@ function tableInput(e) {
       const head = el.closest('tr') && el.closest('tr').querySelector('td.card-head');
       if (head) head.replaceWith(cardHead(s, openCards.has(s.id)));
     }
+    changed({ table: false });
+    return;
+  }
+  if (el.type === 'number') {
+    const value = numberUpTo(el.value, MAX_SCORE);
+    if (e.type === 'change') el.value = value ?? '';
+    if (s[a][b] === value) return;
+    s[a][b] = value;
+    refreshScores();
     changed({ table: false });
     return;
   }
@@ -3165,27 +3667,43 @@ async function removeContest() {
   await linkRememberedFile();
 }
 
-// Takes back every accolade vote and the HRV vote of the contest. Votes that were on Discord are
-// marked as changed after placing, so the page reminds you to take them back there too.
-async function resetVotes() {
+// Whether the voter has entered anything for a submission: Played, votes, scores, ticks or notes.
+const isTouched = (s) => s.played || s.hrv || s.fitsLook || s.fitsPlay || s.placed || voteCount(s) > 0
+  || s.changedAfterPlacing || !!s.notes.trim() || ACCOLADES.some((a) => s.scores[a.key] !== null);
+
+// Reset…: a dialog with three choices (RESETS), each clearing more than the one before. Each says
+// what goes and what stays, so a click on it resets at once; Cancel is focused.
+function openReset() {
   const c = contest();
   if (!c) return;
   const withVotes = c.submissions.filter((s) => voteCount(s) || s.hrv);
-  if (!withVotes.length) { showToast('There are no votes to reset.'); return; }
+  if (!c.submissions.some(isTouched)) { showToast('There is nothing to reset.'); return; }
   const accolades = withVotes.reduce((n, s) => n + voteCount(s), 0);
-  const hrv = withVotes.some((s) => s.hrv);
-  const onDiscord = withVotes.filter((s) => s.placed).length;
-  const what = [accolades && `${accolades} accolade ${accolades === 1 ? 'vote' : 'votes'}`, hrv && 'the HRV vote'].filter(Boolean).join(' and ');
-  let text = `Take back ${what} of the ${c.id} contest? Played, the theme ticks and the notes stay.`;
-  if (onDiscord) text += `\n\nThe votes on ${onDiscord} ${onDiscord === 1 ? 'submission are' : 'submissions are'} on Discord: the page reminds you to take them back there too.`;
-  if (!await ask(text, { title: 'Reset your votes?', ok: 'Reset my votes', danger: true })) return;
-  for (const s of withVotes) {
+  const what = [accolades && `${accolades} accolade ${accolades === 1 ? 'vote' : 'votes'}`, withVotes.some((s) => s.hrv) && 'the HRV vote'].filter(Boolean).join(' and ');
+  $('reset-votes').disabled = !withVotes.length;
+  $('reset-votes-text').textContent = withVotes.length
+    ? `Takes back ${what}. Played, theme ticks, scores and notes stay.` : 'You have not given any votes yet.';
+  $('reset-marks').disabled = !c.submissions.some((s) => voteCount(s) || s.hrv || s.fitsLook || s.fitsPlay || s.placed || s.changedAfterPlacing);
+  $('reset-discord').hidden = !c.submissions.some((s) => s.played || s.placed);
+  $('reset-dialog').returnValue = '';
+  $('reset-dialog').showModal();
+}
+
+// What each choice is called once done.
+const RESETS = { votes: 'Your votes are reset.', marks: 'Votes, theme and Discord ticks are reset.', everything: 'Everything is reset.' };
+
+// With "votes", votes that were on Discord are marked as changed after placing, so the page reminds
+// you to take them back there too. The other two choices clear that mark as well.
+function resetContest(choice) {
+  for (const s of contest().submissions) {
     if (s.placed) { s.placed = false; s.changedAfterPlacing = true; }
-    for (const a of ACCOLADES) s.votes[a.key] = false;
+    s.votes = perAccolade(() => false);
     s.hrv = false;
+    if (choice !== 'votes') Object.assign(s, { fitsLook: false, fitsPlay: false, changedAfterPlacing: false });
+    if (choice === 'everything') Object.assign(s, { played: false, scores: perAccolade(() => null), notes: '' });
   }
   changed();
-  showToast('Your votes are reset.');
+  showToast(RESETS[choice]);
 }
 
 // A file dropped anywhere on the page opens as with Open…; the page says where it can go meanwhile.
@@ -3216,7 +3734,7 @@ function fillHeads() {
   for (const a of ACCOLADES) {
     const th = document.createElement('th');
     th.textContent = a.label;
-    head.insertBefore(th, $('hrv-head'));
+    head.insertBefore(th, $('score-head'));
   }
 }
 
@@ -3247,7 +3765,7 @@ function setup() {
   // no mouse to rest on it for the cell's title.
   $('rows').addEventListener('click', (e) => {
     const cell = e.target.closest && e.target.closest('td.check-cell');
-    const box = cell && cell.querySelector('input');
+    const box = cell && !e.target.closest('.score-input') && cell.querySelector('input');
     if (box && box.disabled && cell.title) showToast(cell.title);
   });
   // A card's name bar opens and closes it.
@@ -3276,18 +3794,28 @@ function setup() {
   $('file-save').addEventListener('click', saveToFile);
   $('file-reconnect').addEventListener('click', reconnect);
   $('file-csv').addEventListener('click', exportCsv);
-  $('data-warning-save').addEventListener('click', () => (fileState === 'reconnect' ? reconnect() : saveToFile()));
+  $('data-warning-save').addEventListener('click', saveNow);
   $('data-warning-dismiss').addEventListener('click', () => { dataWarningDismissed = true; $('data-warning').hidden = true; });
   $('ballot-copy').addEventListener('click', (e) => copyText(e.currentTarget, ballotMarkdown()));
   $('ballot-copy-plain').addEventListener('click', (e) => copyText(e.currentTarget, ballotText()));
-  $('ballot-reset').addEventListener('click', resetVotes);
+  $('ballot-reset').addEventListener('click', openReset);
+  closeOnBackdrop($('reset-dialog'));
+  $('reset-dialog').addEventListener('close', () => {
+    const choice = $('reset-dialog').returnValue;
+    if (RESETS[choice]) resetContest(choice);
+  });
   setupDrop();
+  setupScoreBar();
   $('help-open').addEventListener('click', () => $('help').showModal());
   closeOnBackdrop($('help'));
   if (!window.showSaveFilePicker) $('file-save').textContent = 'Download file';
 
   // Without a file the browser writes to, leaving with changes that are only in the browser asks first.
+  // Whoever stays after all sees the banner again, and so does whoever comes back to a page the
+  // browser kept (pageshow).
+  window.addEventListener('pageshow', (e) => { if (e.persisted) recallDataWarning(); });
   window.addEventListener('beforeunload', (e) => {
+    recallDataWarning();
     if (contest() && dirtySinceFile && fileState !== 'linked' && fileState !== 'none') e.preventDefault();
   });
   let resizeTimer = null;
@@ -3348,9 +3876,10 @@ function fillSkinSamples() {
   }));
   const heads = $('vote-heads').cloneNode(true);
   heads.removeAttribute('id');
+  heads.querySelector('#score-head').remove();
   heads.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'));
   $('sample-heads').replaceChildren(heads);
-  $('sample-rows').replaceChildren(submissionRow(first, { open: true, left: 0 }), submissionRow(second, { open: false, left: 0 }));
+  $('sample-rows').replaceChildren(submissionRow(first, { open: true, left: 0, candidate: true }), submissionRow(second, { open: false, left: 0 }));
   const head = document.createElement('p');
   const strong = document.createElement('strong');
   strong.textContent = 'Sample contest';
@@ -3359,7 +3888,7 @@ function fillSkinSamples() {
     const h = document.createElement('p');
     const label = document.createElement('strong');
     label.textContent = a.label;
-    h.append(iconImg(a.icon, ''), ' ', label);
+    h.append(emojiImg(a.icon, a.emoji), ' ', label);
     const list = document.createElement('ul');
     const li = document.createElement('li');
     li.textContent = submissionName(first);
@@ -3393,9 +3922,10 @@ function setupSkin() {
 
 async function main() {
   setupSkin();
-  setup();
   await assetsReady();
+  setup();
   fillHeads();
+  fillEmojis();
   loadFromBrowser();
   await readShipped();
   addShipped();
